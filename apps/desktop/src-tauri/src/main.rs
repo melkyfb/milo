@@ -11,7 +11,7 @@ async fn probe() -> Result<milo::ProbeReport, String> {
 #[cfg(feature = "smoke")]
 #[tauri::command]
 fn rendered(app: tauri::AppHandle, start: tauri::State<'_, std::time::Instant>, status: String) {
-    if status.starts_with("Teste local concluído. Criação em ") && status.ends_with(" ms.") {
+    if status.starts_with("Local test completed. Created in ") && status.ends_with(" ms.") {
         println!("renderedMs={}", start.elapsed().as_millis());
         app.exit(0);
     } else {
@@ -30,7 +30,7 @@ fn main() {
                     (() => {
                       const check = () => {
                         const node = document.querySelector('[role=status]');
-                        if (!node?.getClientRects().length || node.innerText.startsWith('Verificando')) {
+                        if (!node?.getClientRects().length || node.innerText.startsWith('Checking local storage')) {
                           requestAnimationFrame(check);
                           return;
                         }
