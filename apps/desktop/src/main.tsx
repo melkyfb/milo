@@ -26,9 +26,9 @@ function show(message: string) {
   root.render(<>
     <h1>Milo</h1>
     <p role="status">{message}</p>
-    <p>Dados sensíveis bloqueados. Este teste usa apenas dados fictícios.</p>
+    <p>Sensitive data is blocked. This test uses only synthetic data.</p>
     <button disabled={pending} onClick={run} aria-keyshortcuts="Control+Enter">
-      Testar novamente
+      Run test again
     </button> <kbd>Ctrl + Enter</kbd>
   </>)
 }
@@ -36,13 +36,13 @@ function show(message: string) {
 async function run() {
   if (pending) return
   pending = true
-  show("Verificando armazenamento local…")
-  let message = "Não foi possível concluir o teste local."
+  show("Checking local storage…")
+  let message = "Could not complete the local test."
   try {
     const r = await probe()
     message = r.fts && r.protectedReopen && r.offline && r.vectors
-      ? `Teste local concluído. Criação em ${r.coldMs} ms e reabertura em ${r.warmMs} ms.`
-      : "O armazenamento local falhou na verificação."
+      ? `Local test completed. Created in ${r.coldMs} ms and reopened in ${r.warmMs} ms.`
+      : "Local storage failed verification."
   } catch {
     // Keep native errors out of the UI.
   }

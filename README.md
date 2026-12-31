@@ -25,6 +25,10 @@ pnpm exec vitest run
 
 After building the native CLI and both Rust helpers, run `MILO_BLOOD_TEST=1 pnpm exec vitest run` to include Blood in the shared validation suite. The fixtures exercise 16 operation schemas. They do not execute external actions.
 
+## Contributing
+
+English is Milo's default language for the project, technical communication and user interface. See the [contribution guide](CONTRIBUTING.md) and [agent instructions](AGENTS.md). Milo retains multilingual user data, source quotations and language-specific test fixtures.
+
 ## Monorepo guide
 
 | Directory | Contents |
