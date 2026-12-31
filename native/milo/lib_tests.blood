@@ -1,0 +1,22 @@
+namespace milo
+
+test "fixed time and fake model reproduce the diagnostic" {
+    provide { std.sys.Clock.Fixed } {
+        let result = diagnose(true, { ok => if ok { "Ready" } else { "Failed" } })
+        assert result.at_ns == 0
+        assert result.summary == "Ready"
+    }
+}
+
+test "only a complete safe synthetic report passes" {
+    let report = r#"{"crashRecovered":true,"fts":true,"vectors":true,"protectedReopen":true,"wrongKeyRejected":true,"noPlaintext":true,"offline":true,"sensitiveStorageAllowed":false,"coldMs":49,"warmMs":47}"#
+    assert accepted(report)
+    assert !accepted(report.replace(r#""fts":true"#, r#""fts":true,"fts":false"#))
+    assert !accepted(report.replace("false", "true"))
+    for key in ["crashRecovered", "fts", "vectors", "protectedReopen", "wrongKeyRejected", "noPlaintext", "offline"] {
+        assert !accepted(report.replace("\"$key\":true", "\"$key\":false"))
+    }
+    assert !accepted("$report extra")
+    assert !accepted("{}")
+    assert !accepted("private error")
+}

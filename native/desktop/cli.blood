@@ -1,0 +1,9 @@
+namespace desktop.cli
+
+pub fn main() -> u8 needs { std.sys.Stdio, std.sys.Process, std.sys.Fs } {
+    let bytes = std.sys.Stdio.read_all_bytes(65536) catch { std.sys.IoError { .. } => { return 1 } }
+    let batch = bytes.to_str() ?? ""
+    let .Checked { json } = desktop.validate_batch(batch, false) else { return 1 }
+    std.sys.Stdio.write_out(json) catch { std.sys.IoError { .. } => { return 1 } }
+    0
+}

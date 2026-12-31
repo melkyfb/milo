@@ -1,0 +1,35 @@
+namespace desktop
+
+pub enum Validation { Cancelled, Failed, Checked { json: str } }
+
+pub fn validate_batch(batch: str, cancelled: bool) -> Validation needs { std.sys.Process, std.sys.Fs } {
+    if cancelled { return .Cancelled }
+    if milo.operations(batch).is_empty() { return .Failed }
+    let output = exchange(.Contracts, batch) ?? ""
+    let json = milo.checked(batch, output)
+    if json.is_empty() { return .Failed }
+    .Checked { json: move json }
+}
+
+@derive(Copy)
+priv enum Helper { Contracts, Probe }
+
+priv fn exchange(helper: Helper, input: str) -> str needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    let binary = std.sys.Fs.read_link("/proc/self/exe")?
+    if !binary.starts_with("/") { return "" }
+    let dir = std.path.parent(binary) ?? ""
+    if dir.is_empty() { return "" }
+    let name = match helper { .Contracts => "contracts", .Probe => "probe" }
+    let cmd = std.sys.command("$dir/../apps/desktop/src-tauri/target/debug/$name")
+    cmd.timeout_ns = 5000000000
+    let child = std.sys.spawn_io(cmd, std.sys.SpawnOptions.piped())?
+    child.write_all(input) catch {
+        std.sys.IoError { .. } => {
+            child.abort()
+            return ""
+        }
+    }
+    let output = child.close()?
+    if output.status != (.Code { code: 0 }) || output.timed_out || output.stdout.contains("�") { return "" }
+    output.stdout
+}

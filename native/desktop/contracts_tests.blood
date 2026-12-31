@@ -1,0 +1,7 @@
+namespace desktop
+
+test "cancel before transport" {
+    provide { std.sys.Host } {
+        assert validate_batch(r#"[["getJob",{}]]"#, true) is .Cancelled
+    }
+}

@@ -1,0 +1,48 @@
+namespace desktop
+
+priv fn probe() -> bool needs { std.sys.Process, std.sys.Fs } {
+    milo.accepted(exchange(.Probe, "") ?? "")
+}
+
+@derive(Copy, Eq)
+priv enum Msg { Retry, Quit }
+
+@derive(Copy)
+priv struct State { ok: bool, attempt: u64 = 1 }
+
+priv fn draw(s: State, mut v: ui.View<Msg>) {
+    v.key(.Char { ch: 'r' }, ui.Mods {}, .Retry)
+    v.key(.Escape, ui.Mods {}, .Quit)
+    let ink = ui.Color.from_rgb(0x121a22, 1.0)
+    let muted = ui.Color.from_rgb(0xb3c1cf, 1.0)
+    let accent = ui.Color.from_rgb(if s.ok { 0x80e5bf } else { 0xffba93 }, 1.0)
+    let caption = v.style(ui.Style {}.with_color(muted))
+    let title = v.style(ui.Style {}.with_color(accent).with_font(ui.Font { size_pt: 24.0 }))
+    let action = v.style(ui.Style {}.with_bg(accent).with_color(ink).with_radius(7.0).with_pad_xy(16.0, 9.0).with_pressed_bg(muted))
+    let secondary = v.style(ui.Style {}.with_bg(ui.Color.from_rgb(0x304252, 1.0)).with_color(muted).with_radius(7.0).with_pad_xy(16.0, 9.0).with_pressed_bg(ink))
+    v.col("main", ui.Box { gap: 16.0, h: .Fill, style: v.style(ui.Style {}.with_bg(ink)) }.with_pad_all(24.0)) { mut v =>
+        v.text("mode", "MILO     /     LOCAL STORAGE     /     TEST ${s.attempt}", caption)
+        v.text("status", if s.ok { "Storage checks passed" } else { "Storage check failed" }, title)
+        v.text("detail", if s.ok { "SQLCipher reopened. Wrong key rejected." } else { "Check the local probe build and retry." }, caption)
+        v.text("search", if s.ok { "Search and crash recovery passed." } else { "Storage remains unverified." }, caption)
+        v.text("scope", if s.ok { "Synthetic data only. Sensitive storage disabled." } else { "Probe results unavailable." }, caption)
+        v.row("actions", ui.Box { gap: 12.0 }) { mut v =>
+            v.button_styled("retry", "Retry  (R)", action, .Retry)
+            v.button_styled("quit", "Close  (Esc)", secondary, .Quit)
+        }
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Process, std.sys.Fs } {
+    provide { ui.WindowHost } {
+        ui.app.run("Milo", 460.0, 300.0, State { ok: probe() }, draw, { mut s, move msg, mut cmds =>
+            match move msg {
+                .Retry => {
+                    s.ok = probe()
+                    s.attempt += 1
+                }
+                .Quit => cmds.quit()
+            }
+        })
+    }
+}

@@ -1,0 +1,88 @@
+namespace milo
+
+// M0 synthetic fixtures only. A validation result never dispatches a command.
+priv fn unique_keys(v: std.json.Value) -> bool {
+    match v {
+        .Object { keys, values } => {
+            if keys.len() > 256 { return false }
+            let seen = std.Set.new<str>()
+            for i in 0..keys.len() {
+                if !seen.insert(keys[i].clone()) { return false }
+            }
+            for j in 0..values.len() {
+                if !unique_keys(values[j]) { return false }
+            }
+        }
+        .List { items } => {
+            for j in 0..items.len() {
+                if !unique_keys(items[j]) { return false }
+            }
+        }
+        _ => {}
+    }
+    true
+}
+
+priv fn requests(batch: str) -> Vec<str> fails { std.json.Bad, std.NotFound } {
+    let doc = std.json.Value.parse(batch)?
+    if !doc.is_array() || doc.len() > 128 || !unique_keys(doc) { return [] }
+    let names: Vec<str> = []
+    for i in 0..doc.len() {
+        let pair = doc.at(i)?
+        if !pair.is_array() || pair.len() != 2 || !pair.at(1)?.is_object() { return [] }
+        let .Some(name) = pair.at(0)?.as_str() else { return [] }
+        names.push(move name)
+    }
+    names
+}
+
+pub fn operations(batch: str) -> Vec<str> { requests(batch) ?? [] }
+
+priv fn permitted(operation: str, dto: std.json.Value) -> bool fails { std.NotFound } {
+    let allowed = "a0000000-0000-4000-8000-000000000001"
+    match operation {
+        "importSource" | "createNote" => dto.get("scope_id")?.as_str() == .Some(allowed.clone())
+        "searchKnowledge" | "runAssistant" | "exportData" | "getTimeline" => {
+            let scopes = dto.get(if operation == "getTimeline" { "scope_id" } else { "scopes" })?
+            if !scopes.is_array() || scopes.len() == 0 { return false }
+            for i in 0..scopes.len() {
+                if scopes.at(i)?.as_str() != .Some(allowed.clone()) { return false }
+            }
+            true
+        }
+        "patchNote" | "reviewClaim" | "deleteSource" | "getDeletion" | "runEvents" | "decideApproval" | "pushSync" | "pullSync" | "getJob" | "cancelJob" => true
+        _ => false
+    }
+}
+
+priv fn results(names: Vec<str>, response: str) -> str fails { std.json.Bad, std.NotFound } {
+    let doc = std.json.Value.parse(response)?
+    if names.is_empty() || !doc.is_array() || doc.len() != names.len() || !unique_keys(doc) { return "" }
+    let rows: Vec<str> = []
+    for i in 0..names.len() {
+        let row = doc.at(i)?
+        if !row.is_object() || row.len() != 2 { return "" }
+        let .Some(ok) = row.get("ok")?.as_bool() else { return "" }
+        if ok {
+            let dto = row.get("value")?
+            if !dto.is_object() || dto.len() == 0 { return "" }
+            if permitted(names[i], dto)? {
+                rows.push("{\"ok\":true,\"value\":${dto.encode()}}")
+            } else {
+                rows.push(r#"{"ok":false,"error":{"code":403,"retryable":false}}"#)
+            }
+        } else {
+            let error = row.get("error")?
+            if !error.is_object() || error.len() != 4 ||
+                error.get("code")?.as_u64() != .Some(400) ||
+                error.get("retryable")?.as_bool() != .Some(false) ||
+                error.get("message")?.as_str() != .Some("Invalid command") ||
+                !error.get("correlation_id")?.is_str() { return "" }
+            rows.push(r#"{"ok":false,"error":{"code":400,"retryable":false}}"#)
+        }
+    }
+    let body = std.text.join(rows, ",")
+    "[$body]"
+}
+
+pub fn checked(batch: str, response: str) -> str { results(operations(batch), response) ?? "" }

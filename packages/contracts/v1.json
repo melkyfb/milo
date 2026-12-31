@@ -1,0 +1,990 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-operations": {
+    "importSource": {
+      "method": "post",
+      "path": "/v1/imports",
+      "status": 202,
+      "request": "ImportRequest",
+      "response": "ImportResponse"
+    },
+    "createNote": {
+      "method": "post",
+      "path": "/v1/notes",
+      "status": 201,
+      "request": "CreateNoteRequest",
+      "response": "CreateNoteResponse"
+    },
+    "patchNote": {
+      "method": "patch",
+      "path": "/v1/notes/{id}",
+      "status": 200,
+      "request": "PatchNoteRequest",
+      "response": "PatchNoteResponse"
+    },
+    "getTimeline": {
+      "method": "get",
+      "path": "/v1/timeline",
+      "status": 200,
+      "request": "TimelineRequest",
+      "response": "TimelineResponse"
+    },
+    "searchKnowledge": {
+      "method": "post",
+      "path": "/v1/search",
+      "status": 200,
+      "request": "SearchRequest",
+      "response": "SearchResponse"
+    },
+    "reviewClaim": {
+      "method": "post",
+      "path": "/v1/claims/{id}/review",
+      "status": 200,
+      "request": "ReviewClaimRequest",
+      "response": "ReviewClaimResponse"
+    },
+    "deleteSource": {
+      "method": "delete",
+      "path": "/v1/sources/{id}",
+      "status": 202,
+      "request": "DeleteSourceRequest",
+      "response": "DeleteSourceResponse"
+    },
+    "getDeletion": {
+      "method": "get",
+      "path": "/v1/deletions/{id}",
+      "status": 200,
+      "request": "DeletionRequest",
+      "response": "DeletionResponse"
+    },
+    "runAssistant": {
+      "method": "post",
+      "path": "/v1/assistant/runs",
+      "status": 202,
+      "request": "AssistantRequest",
+      "response": "AssistantResponse"
+    },
+    "runEvents": {
+      "method": "get",
+      "path": "/v1/runs/{id}/events",
+      "status": 200,
+      "request": "RunEventRequest",
+      "response": "RunEventResponse",
+      "stream": true
+    },
+    "decideApproval": {
+      "method": "post",
+      "path": "/v1/approvals/{id}/decision",
+      "status": 200,
+      "request": "DecideApprovalRequest",
+      "response": "DecideApprovalResponse"
+    },
+    "pushSync": {
+      "method": "post",
+      "path": "/v1/sync/push",
+      "status": 200,
+      "request": "PushSyncRequest",
+      "response": "PushSyncResponse"
+    },
+    "pullSync": {
+      "method": "get",
+      "path": "/v1/sync/pull",
+      "status": 200,
+      "request": "PullSyncRequest",
+      "response": "PullSyncResponse"
+    },
+    "getJob": {
+      "method": "get",
+      "path": "/v1/jobs/{id}",
+      "status": 200,
+      "request": "JobRequest",
+      "response": "JobResponse"
+    },
+    "cancelJob": {
+      "method": "post",
+      "path": "/v1/jobs/{id}/cancel",
+      "status": 202,
+      "request": "CancelJobRequest",
+      "response": "CancelJobResponse"
+    },
+    "exportData": {
+      "method": "post",
+      "path": "/v1/export",
+      "status": 202,
+      "request": "ExportRequest",
+      "response": "ExportResponse"
+    }
+  },
+  "$defs": {
+    "UUID": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "maxLength": 36
+    },
+    "UTC": {
+      "type": "string",
+      "minLength": 1,
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](\\.[0-9]+)?Z$"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "Query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "Scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UUID"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "Limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "Bool": {
+      "type": "boolean"
+    },
+    "Score": {
+      "type": "number"
+    },
+    "Classification": {
+      "type": "string",
+      "enum": [
+        "public",
+        "personal",
+        "confidential",
+        "restricted"
+      ]
+    },
+    "Mode": {
+      "type": "string",
+      "enum": [
+        "lexical",
+        "hybrid"
+      ]
+    },
+    "Format": {
+      "type": "string",
+      "enum": [
+        "md",
+        "json"
+      ]
+    },
+    "Record": {
+      "type": "object"
+    },
+    "Records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Record"
+      }
+    },
+    "Ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/UUID"
+      }
+    },
+    "Cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "Currency": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "Money": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minor_units": {
+          "$ref": "#/$defs/Count"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        }
+      },
+      "required": [
+        "minor_units",
+        "currency"
+      ]
+    },
+    "Operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "op_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "seq": {
+          "$ref": "#/$defs/Count"
+        },
+        "envelope": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "op_id",
+        "seq",
+        "envelope"
+      ]
+    },
+    "Operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Operation"
+      },
+      "minItems": 1
+    },
+    "Envelopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Text"
+      }
+    },
+    "SourceHit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_revision_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "chunk_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "locator": {
+          "$ref": "#/$defs/Record"
+        },
+        "excerpt": {
+          "$ref": "#/$defs/Text"
+        },
+        "kind": {
+          "$ref": "#/$defs/Text"
+        },
+        "score": {
+          "$ref": "#/$defs/Score"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        }
+      },
+      "required": [
+        "source_revision_id",
+        "locator",
+        "excerpt",
+        "kind",
+        "recorded_at",
+        "classification"
+      ]
+    },
+    "Hits": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceHit"
+      },
+      "maxItems": 100
+    },
+    "Items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Record"
+      },
+      "maxItems": 100
+    },
+    "ErrorCode": {
+      "type": "integer",
+      "enum": [
+        400,
+        401,
+        403,
+        404,
+        409,
+        413,
+        415,
+        429,
+        503
+      ]
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "$ref": "#/$defs/Text"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "retryable": {
+          "$ref": "#/$defs/Bool"
+        },
+        "details": {
+          "$ref": "#/$defs/Record"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "correlation_id",
+        "retryable"
+      ]
+    },
+    "EventType": {
+      "type": "string",
+      "enum": [
+        "source.imported",
+        "source.indexed",
+        "source.deleted",
+        "claim.proposed",
+        "claim.revised",
+        "approval.requested",
+        "approval.decided",
+        "policy.revoked",
+        "run.completed",
+        "job.failed"
+      ]
+    },
+    "EventEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/Count"
+        },
+        "type": {
+          "$ref": "#/$defs/EventType"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "workspace": {
+          "$ref": "#/$defs/UUID"
+        },
+        "scope": {
+          "$ref": "#/$defs/UUID"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        },
+        "payload_ref": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "event_id",
+        "schema_version",
+        "type",
+        "occurred_at",
+        "workspace",
+        "scope",
+        "correlation_id",
+        "idempotency_key",
+        "payload_ref"
+      ]
+    },
+    "ImportRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_kind": {
+          "$ref": "#/$defs/Text"
+        },
+        "artifact_ref": {
+          "$ref": "#/$defs/Text"
+        },
+        "class": {
+          "$ref": "#/$defs/Classification"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "source_kind",
+        "artifact_ref",
+        "class",
+        "scope_id",
+        "idempotency_key"
+      ]
+    },
+    "ImportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "state": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "job_id",
+        "state"
+      ]
+    },
+    "CreateNoteRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Text"
+        },
+        "blocks": {
+          "$ref": "#/$defs/Records"
+        },
+        "scope_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "blocks",
+        "scope_id",
+        "idempotency_key"
+      ]
+    },
+    "CreateNoteResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "note_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "revision_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "note_id",
+        "revision_id"
+      ]
+    },
+    "PatchNoteRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "base_revision": {
+          "$ref": "#/$defs/UUID"
+        },
+        "ops": {
+          "$ref": "#/$defs/Records"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "base_revision",
+        "ops",
+        "idempotency_key"
+      ]
+    },
+    "PatchNoteResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "revision_id"
+      ]
+    },
+    "TimelineRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/Scopes"
+        },
+        "cursor": {
+          "$ref": "#/$defs/Text"
+        },
+        "known_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "valid_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "limit": {
+          "$ref": "#/$defs/Limit"
+        }
+      },
+      "required": [
+        "scope_id"
+      ]
+    },
+    "TimelineResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "$ref": "#/$defs/Items"
+        },
+        "next_cursor": {
+          "$ref": "#/$defs/Cursor"
+        }
+      },
+      "required": [
+        "items",
+        "next_cursor"
+      ]
+    },
+    "SearchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "$ref": "#/$defs/Query"
+        },
+        "scopes": {
+          "$ref": "#/$defs/Scopes"
+        },
+        "known_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "valid_at": {
+          "$ref": "#/$defs/UTC"
+        },
+        "limit": {
+          "$ref": "#/$defs/Limit"
+        }
+      },
+      "required": [
+        "query",
+        "scopes"
+      ]
+    },
+    "SearchResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hits": {
+          "$ref": "#/$defs/Hits"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "partial": {
+          "$ref": "#/$defs/Bool"
+        }
+      },
+      "required": [
+        "hits",
+        "mode",
+        "partial"
+      ]
+    },
+    "ReviewClaimRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "base_revision": {
+          "$ref": "#/$defs/UUID"
+        },
+        "decision": {
+          "$ref": "#/$defs/Text"
+        },
+        "correction": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "base_revision",
+        "decision"
+      ]
+    },
+    "ReviewClaimResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "revision_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "status": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "revision_id",
+        "status"
+      ]
+    },
+    "DeleteSourceRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "confirmed_preview_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "confirmed_preview_id",
+        "idempotency_key"
+      ]
+    },
+    "DeleteSourceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "deletion_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "deletion_id"
+      ]
+    },
+    "DeletionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "DeletionResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/Text"
+        },
+        "counts": {
+          "$ref": "#/$defs/Record"
+        },
+        "pending": {
+          "$ref": "#/$defs/Bool"
+        }
+      },
+      "required": [
+        "state",
+        "counts",
+        "pending"
+      ]
+    },
+    "AssistantRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "$ref": "#/$defs/Text"
+        },
+        "scopes": {
+          "$ref": "#/$defs/Scopes"
+        },
+        "model_override": {
+          "$ref": "#/$defs/Text"
+        },
+        "budget_cap": {
+          "$ref": "#/$defs/Money"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "intent",
+        "scopes",
+        "idempotency_key"
+      ]
+    },
+    "AssistantResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "run_id"
+      ]
+    },
+    "RunEventRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "cursor": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "cursor"
+      ]
+    },
+    "RunEventResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "type": {
+          "$ref": "#/$defs/Text"
+        },
+        "data": {
+          "$ref": "#/$defs/Record"
+        }
+      },
+      "required": [
+        "event_id",
+        "type",
+        "data"
+      ]
+    },
+    "DecideApprovalRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "decision": {
+          "$ref": "#/$defs/Text"
+        },
+        "args_digest": {
+          "$ref": "#/$defs/Text"
+        },
+        "policy_version": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "id",
+        "decision",
+        "args_digest",
+        "policy_version"
+      ]
+    },
+    "DecideApprovalResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "state"
+      ]
+    },
+    "PushSyncRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "operations": {
+          "$ref": "#/$defs/Operations"
+        }
+      },
+      "required": [
+        "device_id",
+        "operations"
+      ]
+    },
+    "PushSyncResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "acked": {
+          "$ref": "#/$defs/Ids"
+        },
+        "cursor": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "acked",
+        "cursor"
+      ]
+    },
+    "PullSyncRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/Text"
+        },
+        "limit": {
+          "$ref": "#/$defs/Limit"
+        }
+      },
+      "required": [
+        "after",
+        "limit"
+      ]
+    },
+    "PullSyncResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "envelopes": {
+          "$ref": "#/$defs/Envelopes"
+        },
+        "next_cursor": {
+          "$ref": "#/$defs/Cursor"
+        }
+      },
+      "required": [
+        "envelopes",
+        "next_cursor"
+      ]
+    },
+    "JobRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "JobResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/Text"
+        },
+        "progress": {
+          "$ref": "#/$defs/Score"
+        },
+        "retry_count": {
+          "$ref": "#/$defs/Count"
+        }
+      },
+      "required": [
+        "state",
+        "progress",
+        "retry_count"
+      ]
+    },
+    "CancelJobRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UUID"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/Text"
+        }
+      },
+      "required": [
+        "id",
+        "idempotency_key"
+      ]
+    },
+    "CancelJobResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cancel_requested": {
+          "$ref": "#/$defs/Bool"
+        }
+      },
+      "required": [
+        "cancel_requested"
+      ]
+    },
+    "ExportRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopes": {
+          "$ref": "#/$defs/Scopes"
+        },
+        "format": {
+          "$ref": "#/$defs/Format"
+        },
+        "attachments": {
+          "$ref": "#/$defs/Bool"
+        }
+      },
+      "required": [
+        "scopes",
+        "format",
+        "attachments"
+      ]
+    },
+    "ExportResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/UUID"
+        }
+      },
+      "required": [
+        "job_id"
+      ]
+    }
+  }
+}

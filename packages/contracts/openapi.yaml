@@ -1,0 +1,1838 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Milo",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/imports": {
+      "post": {
+        "operationId": "importSource",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/notes": {
+      "post": {
+        "operationId": "createNote",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateNoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/notes/{id}": {
+      "patch": {
+        "operationId": "patchNote",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchNoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/timeline": {
+      "get": {
+        "operationId": "getTimeline",
+        "parameters": [
+          {
+            "name": "scope_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Scopes"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          {
+            "name": "known_at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UTC"
+            }
+          },
+          {
+            "name": "valid_at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/UTC"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimelineResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/search": {
+      "post": {
+        "operationId": "searchKnowledge",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/claims/{id}/review": {
+      "post": {
+        "operationId": "reviewClaim",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewClaimRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewClaimResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/sources/{id}": {
+      "delete": {
+        "operationId": "deleteSource",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteSourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteSourceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/deletions/{id}": {
+      "get": {
+        "operationId": "getDeletion",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/assistant/runs": {
+      "post": {
+        "operationId": "runAssistant",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/runs/{id}/events": {
+      "get": {
+        "operationId": "runEvents",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Text"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEventResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/approvals/{id}/decision": {
+      "post": {
+        "operationId": "decideApproval",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideApprovalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecideApprovalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/sync/push": {
+      "post": {
+        "operationId": "pushSync",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSyncRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/sync/pull": {
+      "get": {
+        "operationId": "pullSync",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Text"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PullSyncResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "operationId": "getJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancelJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UUID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelJobRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelJobResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    },
+    "/v1/export": {
+      "post": {
+        "operationId": "exportData",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "401": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "403": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "404": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "409": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "413": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "415": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "429": {
+            "$ref": "#/components/responses/CommandError"
+          },
+          "503": {
+            "$ref": "#/components/responses/CommandError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "UUID": {
+        "type": "string",
+        "minLength": 1,
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+        "maxLength": 36
+      },
+      "UTC": {
+        "type": "string",
+        "minLength": 1,
+        "format": "date-time",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-5][0-9](\\.[0-9]+)?Z$"
+      },
+      "Text": {
+        "type": "string",
+        "minLength": 1
+      },
+      "Query": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "Scopes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/UUID"
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "Limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "Count": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "Bool": {
+        "type": "boolean"
+      },
+      "Score": {
+        "type": "number"
+      },
+      "Classification": {
+        "type": "string",
+        "enum": [
+          "public",
+          "personal",
+          "confidential",
+          "restricted"
+        ]
+      },
+      "Mode": {
+        "type": "string",
+        "enum": [
+          "lexical",
+          "hybrid"
+        ]
+      },
+      "Format": {
+        "type": "string",
+        "enum": [
+          "md",
+          "json"
+        ]
+      },
+      "Record": {
+        "type": "object"
+      },
+      "Records": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Record"
+        }
+      },
+      "Ids": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/UUID"
+        }
+      },
+      "Cursor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "Currency": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[A-Z]{3}$",
+        "maxLength": 3
+      },
+      "Money": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minor_units": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        },
+        "required": [
+          "minor_units",
+          "currency"
+        ]
+      },
+      "Operation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "op_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "seq": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "envelope": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "op_id",
+          "seq",
+          "envelope"
+        ]
+      },
+      "Operations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Operation"
+        },
+        "minItems": 1
+      },
+      "Envelopes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Text"
+        }
+      },
+      "SourceHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_revision_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "chunk_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "locator": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "excerpt": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "recorded_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          }
+        },
+        "required": [
+          "source_revision_id",
+          "locator",
+          "excerpt",
+          "kind",
+          "recorded_at",
+          "classification"
+        ]
+      },
+      "Hits": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/SourceHit"
+        },
+        "maxItems": 100
+      },
+      "Items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Record"
+        },
+        "maxItems": 100
+      },
+      "ErrorCode": {
+        "type": "integer",
+        "enum": [
+          400,
+          401,
+          403,
+          404,
+          409,
+          413,
+          415,
+          429,
+          503
+        ]
+      },
+      "ErrorEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "correlation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "retryable": {
+            "$ref": "#/components/schemas/Bool"
+          },
+          "details": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "correlation_id",
+          "retryable"
+        ]
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "source.imported",
+          "source.indexed",
+          "source.deleted",
+          "claim.proposed",
+          "claim.revised",
+          "approval.requested",
+          "approval.decided",
+          "policy.revoked",
+          "run.completed",
+          "job.failed"
+        ]
+      },
+      "EventEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "schema_version": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "workspace": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "correlation_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "payload_ref": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "event_id",
+          "schema_version",
+          "type",
+          "occurred_at",
+          "workspace",
+          "scope",
+          "correlation_id",
+          "idempotency_key",
+          "payload_ref"
+        ]
+      },
+      "ImportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_kind": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "artifact_ref": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "class": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "scope_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "source_kind",
+          "artifact_ref",
+          "class",
+          "scope_id",
+          "idempotency_key"
+        ]
+      },
+      "ImportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "state": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "job_id",
+          "state"
+        ]
+      },
+      "CreateNoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/Records"
+          },
+          "scope_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "blocks",
+          "scope_id",
+          "idempotency_key"
+        ]
+      },
+      "CreateNoteResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "note_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "revision_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "note_id",
+          "revision_id"
+        ]
+      },
+      "PatchNoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_revision": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "ops": {
+            "$ref": "#/components/schemas/Records"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "base_revision",
+          "ops",
+          "idempotency_key"
+        ]
+      },
+      "PatchNoteResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "revision_id"
+        ]
+      },
+      "TimelineRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope_id": {
+            "$ref": "#/components/schemas/Scopes"
+          },
+          "cursor": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "known_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "valid_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/Limit"
+          }
+        },
+        "required": [
+          "scope_id"
+        ]
+      },
+      "TimelineResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "$ref": "#/components/schemas/Items"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ]
+      },
+      "SearchRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "$ref": "#/components/schemas/Query"
+          },
+          "scopes": {
+            "$ref": "#/components/schemas/Scopes"
+          },
+          "known_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "valid_at": {
+            "$ref": "#/components/schemas/UTC"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/Limit"
+          }
+        },
+        "required": [
+          "query",
+          "scopes"
+        ]
+      },
+      "SearchResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hits": {
+            "$ref": "#/components/schemas/Hits"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/Mode"
+          },
+          "partial": {
+            "$ref": "#/components/schemas/Bool"
+          }
+        },
+        "required": [
+          "hits",
+          "mode",
+          "partial"
+        ]
+      },
+      "ReviewClaimRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base_revision": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "correction": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "base_revision",
+          "decision"
+        ]
+      },
+      "ReviewClaimResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revision_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "revision_id",
+          "status"
+        ]
+      },
+      "DeleteSourceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "confirmed_preview_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "confirmed_preview_id",
+          "idempotency_key"
+        ]
+      },
+      "DeleteSourceResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deletion_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "deletion_id"
+        ]
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "DeletionResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Record"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/Bool"
+          }
+        },
+        "required": [
+          "state",
+          "counts",
+          "pending"
+        ]
+      },
+      "AssistantRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "intent": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "scopes": {
+            "$ref": "#/components/schemas/Scopes"
+          },
+          "model_override": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "budget_cap": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "intent",
+          "scopes",
+          "idempotency_key"
+        ]
+      },
+      "AssistantResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "run_id"
+        ]
+      },
+      "RunEventRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "cursor"
+        ]
+      },
+      "RunEventResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "type": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Record"
+          }
+        },
+        "required": [
+          "event_id",
+          "type",
+          "data"
+        ]
+      },
+      "DecideApprovalRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "args_digest": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "policy_version": {
+            "$ref": "#/components/schemas/Count"
+          }
+        },
+        "required": [
+          "decision",
+          "args_digest",
+          "policy_version"
+        ]
+      },
+      "DecideApprovalResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "PushSyncRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "$ref": "#/components/schemas/UUID"
+          },
+          "operations": {
+            "$ref": "#/components/schemas/Operations"
+          }
+        },
+        "required": [
+          "device_id",
+          "operations"
+        ]
+      },
+      "PushSyncResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "acked": {
+            "$ref": "#/components/schemas/Ids"
+          },
+          "cursor": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "acked",
+          "cursor"
+        ]
+      },
+      "PullSyncRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "limit": {
+            "$ref": "#/components/schemas/Limit"
+          }
+        },
+        "required": [
+          "after",
+          "limit"
+        ]
+      },
+      "PullSyncResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "envelopes": {
+            "$ref": "#/components/schemas/Envelopes"
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/Cursor"
+          }
+        },
+        "required": [
+          "envelopes",
+          "next_cursor"
+        ]
+      },
+      "JobRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      },
+      "JobResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/Text"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "retry_count": {
+            "$ref": "#/components/schemas/Count"
+          }
+        },
+        "required": [
+          "state",
+          "progress",
+          "retry_count"
+        ]
+      },
+      "CancelJobRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "idempotency_key": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ]
+      },
+      "CancelJobResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cancel_requested": {
+            "$ref": "#/components/schemas/Bool"
+          }
+        },
+        "required": [
+          "cancel_requested"
+        ]
+      },
+      "ExportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scopes": {
+            "$ref": "#/components/schemas/Scopes"
+          },
+          "format": {
+            "$ref": "#/components/schemas/Format"
+          },
+          "attachments": {
+            "$ref": "#/components/schemas/Bool"
+          }
+        },
+        "required": [
+          "scopes",
+          "format",
+          "attachments"
+        ]
+      },
+      "ExportResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "$ref": "#/components/schemas/UUID"
+          }
+        },
+        "required": [
+          "job_id"
+        ]
+      }
+    },
+    "responses": {
+      "CommandError": {
+        "description": "Command error",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

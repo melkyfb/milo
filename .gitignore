@@ -1,0 +1,19 @@
+.superpowers/
+node_modules/
+target/
+dist/
+.env*
+
+# Local application data and development credentials
+.vault/
+.milo/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log

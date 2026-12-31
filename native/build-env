@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$(realpath "$0")")"
+export MILO_WGPU=${MILO_WGPU:-$PWD/../.superpowers/sdk/wgpu}
+export BLOOD_CC=$PWD/native-clang
+exec bwrap \
+  --die-with-parent \
+  --unshare-net \
+  --ro-bind / / \
+  --dev /dev \
+  --proc /proc \
+  --tmpfs /tmp \
+  --bind "$PWD" "$PWD" \
+  --bind "$HOME/.cache/blood" "$HOME/.cache/blood" \
+  --tmpfs /usr/local/include \
+  --ro-bind "$HOME/.local/blood/clang/usr/lib/llvm-21/lib/clang/21" /usr/local/include/clang21 \
+  --ro-bind "$MILO_WGPU/include/webgpu" /usr/local/include/webgpu "$@"

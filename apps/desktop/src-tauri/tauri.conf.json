@@ -1,0 +1,18 @@
+{
+  "productName": "Milo",
+  "version": "0.1.0",
+  "identifier": "dev.milo.desktop",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Milo"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  }
+}

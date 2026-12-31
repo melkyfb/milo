@@ -1,0 +1,15 @@
+{
+  "name": "milo",
+  "private": true,
+  "packageManager": "pnpm@12.31.0",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24",
+    "typescript": "^5.9",
+    "vitest": "^4"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

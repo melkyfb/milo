@@ -1,0 +1,23 @@
+namespace milo
+
+test "check exactly one result per request and reject malformed envelopes" {
+    let batch = r#"[["getJob",{}]]"#
+    let valid = r#"[{"ok":true,"value":{"id":"x"}}]"#
+    assert checked(batch, valid) == valid
+    for bad in ["[]", "$valid x", valid.replace("true", "false"), valid.replace("true", "true,\"ok\":true"), r#"[{"ok":true,"value":null}]"#, r#"[{"ok":true,"value":{},"error":{}}]"#, r#"[{"ok":false,"error":{"code":500}}]"#] {
+        assert checked(batch, bad).is_empty()
+    }
+    for bad in ["", "[]", "$batch x", "[[]]", "[[1,{}]]", r#"[["x",1]]"#, r#"[["x",{},{}]]"#] {
+        assert checked(bad, valid).is_empty()
+    }
+}
+
+test "deny another scope even alongside an allowed one" {
+    let allowed = "a0000000-0000-4000-8000-000000000001"
+    let other = "b0000000-0000-4000-8000-000000000001"
+    let request = r#"[["searchKnowledge",{}]]"#
+    let response = "[{\"ok\":true,\"value\":{\"scopes\":[\"$allowed\",\"$other\"]}}]"
+    assert checked(request, response) == r#"[{"ok":false,"error":{"code":403,"retryable":false}}]"#
+    let permitted = response.replace(other, allowed)
+    assert checked(request, permitted) == permitted
+}

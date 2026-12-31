@@ -1,0 +1,27 @@
+namespace desktop
+
+test "editor replaces reversed selection and restores multiline history" {
+    let doc = ui.doc.Document.new("Plano\ncafé", ui.doc.HistoryLimit {})
+    let range = ui.doc.Selection { anchor: doc.len(), caret: 6 }
+    assert doc.apply(0, .Replace { selection: range, text: "ação\n✅" }) is .Some(_)
+    assert doc.to_str() == "Plano\nação\n✅"
+    assert doc.line_count() == 3
+    assert doc.apply(1, .Undo) is .Some(_)
+    assert doc.to_str() == "Plano\ncafé"
+    assert doc.apply(2, .Redo) is .Some(_)
+    assert doc.to_str() == "Plano\nação\n✅"
+}
+
+test "editor reopens synthetic UTF-8 offline without history" {
+    provide { std.sys.Host } {
+        let td = std.r#test.TempDir.with_prefix("milo-editor")?
+        defer std.r#test.TempDir.close_quiet(move td)
+        let path = td.join("fixture.txt")?
+        let doc = ui.doc.Document.new("Fim", ui.doc.HistoryLimit {})
+        assert doc.apply(0, .Replace { selection: ui.doc.Selection {}, text: "Início\n" }) is .Some(_)
+        std.sys.write_text(path, doc.to_str())?
+        let reopened = ui.doc.Document.new(std.sys.Fs.read_text(path)?, ui.doc.HistoryLimit {})
+        assert reopened.to_str() == "Início\nFim"
+        assert reopened.undo_len() == 0
+    }
+}
